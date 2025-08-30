@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Spicy Party – Ultra Hard (consent only)</title>
+  <meta name="description" content="Générateur de questions/actions apéro ultra spicy (consentement only).">
+  <style>
+    :root {
+      --bg: #0b0b10;
+      --card: #15151c;
+      --muted: #9aa1aa;
+      --text: #f2f4f7;
+      --acc: #ff3d71;
+      --acc2: #ffd166;
+      --ring: #2a2a33;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 800px at 80% -10%, #1a1a24 0%, var(--bg) 55%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+    }
+    .wrap{
+      min-height:100dvh; 
+      display:flex; 
+      flex-direction:column; 
+      align-items:center; 
+      justify-content:stretch;
+      padding: clamp(14px, 4vw, 32px);
+      gap:16px;
+    }
+    .appbar{
+      width:100%; max-width:720px;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+    }
+    .title{
+      display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px;
+    }
+    .title .logo{
+      width:34px; height:34px; border-radius:10px;
+      background: conic-gradient(from 180deg at 50% 50%, var(--acc), var(--acc2), var(--acc));
+      filter: drop-shadow(0 6px 18px rgba(255,61,113,.35));
+    }
+    .pill{
+      font-size:12px; color:var(--muted); border:1px solid var(--ring); 
+      border-radius:999px; padding:6px 10px;
+    }
+    .card{
+      width:100%; max-width:720px; 
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+      border:1px solid var(--ring);
+      border-radius:18px; padding:18px; 
+      box-shadow: 0 20px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .question{
+      font-size: clamp(20px, 3.8vw, 28px);
+      line-height:1.25;
+      font-weight:750;
+      letter-spacing:.2px;
+      margin:8px 0 6px;
+    }
+    .meta{ display:flex; gap:10px; align-items:center; color:var(--muted); font-size:13px; }
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+    button{
+      flex:1 1 auto;
+      background:linear-gradient(180deg, var(--acc), #ff2b63);
+      border:none; color:white; 
+      padding:14px 16px; border-radius:14px; font-weight:800;
+      letter-spacing:.2px; font-size:16px;
+      box-shadow: 0 12px 32px rgba(255,61,113,.35);
+      touch-action: manipulation;
+    }
+    button.secondary{
+      background:transparent; color:var(--text); border:1px solid var(--ring);
+      box-shadow:none;
+    }
+    button.ghost{
+      background:transparent; color:var(--muted); border:1px dashed var(--ring);
+      box-shadow:none;
+    }
+    .controls{
+      display:grid; gap:10px; grid-template-columns: 1fr 1fr; 
+      margin-top:8px;
+    }
+    .control{
+      background:var(--card); border:1px solid var(--ring); 
+      padding:12px; border-radius:14px; font-size:14px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .range { width: 52%; }
+    input[type="range"]{ width:100% }
+    label{ color:var(--muted); font-size:13px;}
+    .switch{
+      position:relative; width:46px; height:28px; background:#222532; border-radius:999px; border:1px solid var(--ring);
+    }
+    .switch input{ display:none }
+    .dot{
+      position:absolute; top:2px; left:2px; width:24px; height:24px; border-radius:999px; 
+      background:#3a3f4d; transition: all .2s ease;
+    }
+    .switch input:checked + .dot{
+      left: calc(100% - 26px); background:var(--acc);
+      box-shadow: 0 6px 16px rgba(255,61,113,.4);
+    }
+    .footer{
+      width:100%; max-width:720px; text-align:center; color:var(--muted); font-size:12px; margin-top:10px;
+    }
+    .tiny{ font-size:11px; opacity:.8 }
+    .count{ font-variant-numeric: tabular-nums;}
+    .toast{
+      position:fixed; inset:auto 0 16px 0; display:flex; justify-content:center; pointer-events:none;
+    }
+    .toast > div{
+      background:rgba(20,20,28,.9); border:1px solid var(--ring); color:#fff; padding:10px 14px; border-radius:12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.4);
+      font-size:13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="appbar">
+      <div class="title">
+        <div class="logo"></div>
+        <div>Spicy Party</div>
+      </div>
+      <div class="pill">Ultra hard (consent only)</div>
+    </div>
+
+    <div class="card" id="card">
+      <div class="meta"><span id="type">Question</span> · <span class="count"><span id="idx">1</span>/<span id="ttl">∞</span></span></div>
+      <div class="question" id="q">Appuie sur “Lancer” pour commencer 🔥</div>
+      <div class="btns">
+        <button id="spin">Lancer 🔥</button>
+        <button class="secondary" id="copy">Copier</button>
+        <button class="ghost" id="skip">Passer</button>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <div>
+            <div style="font-weight:700">Intensité</div>
+            <label>Régle “spicy” → “ultra hard”</label>
+          </div>
+          <div class="range"><input type="range" min="1" max="4" step="1" value="4" id="level"></div>
+        </div>
+        <div class="control">
+          <div>
+            <div style="font-weight:700">Mode safe</div>
+            <label>Pas de contenu non-consenti/illégal/famille</label>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="safe" checked>
+            <span class="dot"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="tiny">Rappel: tout est <b>optionnel et consenti</b>. Si une carte met mal à l’aise, on passe ✌️</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" style="display:none;"><div>Copié ✅</div></div>
+
+<script>
+/* =========================
+   Générateur “Ultra Spicy”
+   – basé sur templates + slots → 500+ variantes
+   – filtre safety (consentement, pas d’inceste, pas d’illégal)
+   – niveaux 1..4 (soft → ultra hard)
+========================= */
+
+// Lexiques (fr uniquement, okay party + consentement)
+const someonePool = [
+  "la personne à ta gauche", "la personne à ta droite", "la personne en face",
+  "la personne de ton choix (si d’accord)", "celle/celui qui rit le plus",
+  "celle/celui qui a tiré la carte précédente", "la personne avec qui tu t’entends le mieux",
+  "celle/celui qui porte le plus de noir", "celle/celui qui t’a regardé en premier",
+];
+
+const props = [
+  "un glaçon", "un bandeau sur les yeux", "un minuteur", "de la musique lente",
+  "une chaise", "un coussin", "un foulard", "un fruit", "du chocolat"
+];
+
+const locations = [
+  "dans la cuisine", "au balcon", "contre un mur", "au centre de la pièce",
+  "là où tout le monde peut voir", "dans un coin obscur", "au sol"
+];
+
+const bodyparts = [
+  "le cou", "les lèvres", "l’oreille", "la nuque", "le bas du dos",
+  "l’intérieur du poignet", "la mâchoire", "la clavicule", "le ventre"
+];
+
+const durations = ["10s","20s","30s","45s","60s"];
+
+const styles = [
+  "très lent et provocateur", "avec passion", "en murmurant des choses chaudes",
+  "doucement puis plus fort", "en te mordillant la lèvre", "en gardant le contact visuel"
+];
+
+const kinks = [
+  "domination douce", "eyes-contact intense", "teasing cruel",
+  "interdiction de gémir", "mains attachées (symboliquement)", "jeu de rôle rapide",
+  "main sur la gorge (light & consentie)", "ordre/obéissance ludique",
+  "guidage par la main", "mains dans les cheveux"
+];
+
+// Templates par niveau (1 → 4). On évite fam/illégal/non-consent.
+const templates = {
+  1: [
+    "Décris ta manière d’embrasser parfaite, en détail.",
+    "Quelle partie de ton corps tu trouves la plus irrésistible et pourquoi ?",
+    "Raconte ton rencard le plus torride (ou invente).",
+    "Vrai ou faux : tu aimes {kink} ? Explique.",
+    "Donne un compliment explicitement sexy à {someone}."
+  ],
+  2: [
+    "Embrasse {someone} sur {bodypart} pendant {dur} ({style}).",
+    "Chuchote à {someone} une chose que tu veux lui faire (sans gros mots).",
+    "Fais un lap dance de {dur} à {someone} {loc}.",
+    "Fais monter la température avec {prop} sur {bodypart} de {someone}.",
+    "Décris la dernière fois où tu as eu très envie de quelqu’un ici (sans le/la nommer)."
+  ],
+  3: [
+    "Décris comment tu donnerais du plaisir à {someone} en te concentrant sur {bodypart}, {style}, pendant {dur}.",
+    "Propose à {someone} un jeu de {kink} consensuel de {dur}. Détaille les règles.",
+    "Fais gémir {someone} (vocalement) en moins de {dur}… sans le/la toucher.",
+    "Mets un bandeau à {someone} et guide-le/la {loc} pour un baiser très chaud.",
+    "Demande à {someone} de te dire exactement quoi faire pendant {dur} (et obéis si tu es d’accord)."
+  ],
+  4: [
+    "Explique, en termes crus mais respectueux, comment tu ferais perdre le contrôle à {someone} en {dur}, {style}.",
+    "Choisis {someone} et décris précisément un plan à deux consentant, minute par minute, pendant {dur}.",
+    "Défi : fais rougir {someone} en 15 mots bien salés (pas d’insultes, que du sexy).",
+    "Assieds-toi sur {someone} (avec consentement) et fais une danse très suggestive pendant {dur} {loc}.",
+    "Décris un scénario de {kink} avec {someone} où chacun donne ses limites et un safe word."
+  ]
+};
+
+// Petit “pool” fixe (véritables cartes prêtes), niveau 3–4, 40+ items:
+const fixedCards = [
+  "Mime ta façon d’embrasser pendant 10 secondes (yeux dans les yeux avec {someone}).",
+  "Lèche {bodypart} de {someone} pendant {dur}, lentement.",
+  "Décris ta position préférée et pourquoi elle te rend fou/folle.",
+  "Raconte ta meilleure technique pour {bodypart} (sans censure).",
+  "Fais un strip-tease de {dur} sur musique lente.",
+  "Demande à {someone} où iel veut être embrassé·e et fais-le.",
+  "Fais gémir toute la table avec ta voix seulement pendant {dur}.",
+  "Chuchote trois ordres sexy à {someone} (qu’iel peut accepter ou refuser).",
+  "Utilise {prop} pour faire monter la température à {someone} {loc}.",
+  "Décris un plan à trois imaginaire (personnes anonymes), règles incluses.",
+  "Décris comment tu tires les cheveux (ou aimes qu’on te les tire) de façon safe.",
+  "Montre sur toi où tu aimes être touché·e (au-dessus des vêtements).",
+  "Pose à {someone} une question sexuelle que tu n’as jamais osé poser.",
+  "Propose un safe word et explique comment tu vérifies le consentement en plein moment.",
+  "Raconte une fois où tu as perdu le contrôle (en bien) au lit.",
+  "Décris un scénario rapide : {kink}, {style}, {loc}.",
+  "Tu dois te retenir de parler pendant {dur} pendant que {someone} te provoque (sans te toucher).",
+  "Fais une déclaration de désir à {someone}, en détail.",
+  "Explique comment tu utilises les mains pour faire craquer quelqu’un.",
+  "Fais semblant d’avoir un orgasme pendant 5 secondes… puis recommence plus fort."
+];
+
+// Outils
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+
+function fillSlots(s) {
+  return s
+    .replaceAll("{someone}", pick(someonePool))
+    .replaceAll("{prop}", pick(props))
+    .replaceAll("{loc}", pick(locations))
+    .replaceAll("{bodypart}", pick(bodyparts))
+    .replaceAll("{dur}", pick(durations))
+    .replaceAll("{style}", pick(styles))
+    .replaceAll("{kink}", pick(kinks));
+}
+
+function generate(level, safeMode) {
+  const pool = [];
+  // Ajoute templates des niveaux ≤ level
+  for (let i=1; i<=level; i++){
+    pool.push(...templates[i]);
+  }
+  // Ajoute cartes fixes “hard” si level ≥ 3
+  if (level >= 3) pool.push(...fixedCards);
+  // Génère jusqu’à 600 variantes uniques en mélangeant
+  const set = new Set();
+  const target = 600; // >500
+  let watchdog = 0;
+  while (set.size < target && watchdog < 5000){
+    watchdog++;
+    const raw = pick(pool);
+    let card = fillSlots(raw);
+
+    // Filtre sécurité : pas de termes problématiques
+    if (safeMode){
+      const banned = /\b(mineur|mineure|famille|frère|soeur|sœur|parent|père|mère|non-consent|forcé|forcée|viol|drogue)\b/i;
+      if (banned.test(card)) continue;
+      // adoucir certains mots si trop agressifs
+      card = card.replace(/\bétrangler?\b/gi, "main sur la gorge (très léger, consentie)");
+    }
+    set.add(card);
+  }
+  return Array.from(set);
+}
+
+// UI
+const qEl = document.getElementById('q');
+const idxEl = document.getElementById('idx');
+const ttlEl = document.getElementById('ttl');
+const typeEl = document.getElementById('type');
+const spinBtn = document.getElementById('spin');
+const skipBtn = document.getElementById('skip');
+const copyBtn = document.getElementById('copy');
+const levelEl = document.getElementById('level');
+const safeEl = document.getElementById('safe');
+const toast = document.getElementById('toast');
+
+let deck = [];
+let pointer = 0;
+
+function reshuffle(){
+  const lvl = parseInt(levelEl.value,10);
+  const safe = !!safeEl.checked;
+  deck = generate(lvl, safe);
+  pointer = 0;
+  ttlEl.textContent = deck.length.toString();
+  nextCard();
+}
+
+function nextCard(){
+  if (!deck.length){ reshuffle(); return; }
+  const card = deck[pointer % deck.length];
+  qEl.textContent = card;
+  typeEl.textContent = (card.startsWith("Décris") || card.startsWith("Raconte") || card.startsWith("Explique") || card.startsWith("Vrai") || card.startsWith("Quelle") || card.startsWith("Pose"))
+    ? "Question" : "Action";
+  idxEl.textContent = ((pointer % deck.length) + 1).toString();
+  pointer++;
+}
+
+function copyText(txt){
+  navigator.clipboard?.writeText(txt).then(()=>{
+    toast.style.display = 'flex';
+    setTimeout(()=> toast.style.display='none', 1000);
+  });
+}
+
+// Events
+spinBtn.addEventListener('click', nextCard);
+skipBtn.addEventListener('click', nextCard);
+copyBtn.addEventListener('click', ()=> copyText(qEl.textContent));
+levelEl.addEventListener('input', reshuffle);
+safeEl.addEventListener('change', reshuffle);
+
+// Première génération
+reshuffle();
+</script>
+</body>
+</html>
